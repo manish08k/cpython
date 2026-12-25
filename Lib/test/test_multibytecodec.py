@@ -547,5 +547,14 @@ class TestHZStateful(TestStateful):
     expected_reset = expected + reset
 
 
+
+class GH164245Test(unittest.TestCase):
+    def test_pending_writer_cleanup(self):
+        for _ in range(100):
+            writer = codecs.getwriter('euc_jis_2004')(io.BytesIO())
+            writer.write('a\u304b')
+            del writer
+
+
 if __name__ == "__main__":
     unittest.main()
