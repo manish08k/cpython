@@ -1105,7 +1105,7 @@ _odict_popkey_hash(PyObject *od, PyObject *key, PyObject *failobj,
             value = Py_NewRef(failobj);
         }
         else {
-            PyErr_SetObject(PyExc_KeyError, key);
+            _PyErr_SetKeyError(key);
         }
     }
 done:
@@ -1344,7 +1344,7 @@ OrderedDict_move_to_end_impl(PyODictObject *self, PyObject *key, int last)
     _ODictNode *node;
 
     if (_odict_EMPTY(self)) {
-        PyErr_SetObject(PyExc_KeyError, key);
+        _PyErr_SetKeyError(key);
         return NULL;
     }
     node = last ? _odict_LAST(self) : _odict_FIRST(self);
@@ -1352,7 +1352,7 @@ OrderedDict_move_to_end_impl(PyODictObject *self, PyObject *key, int last)
         node = _odict_find_node(self, key);
         if (node == NULL) {
             if (!PyErr_Occurred())
-                PyErr_SetObject(PyExc_KeyError, key);
+                _PyErr_SetKeyError(key);
             return NULL;
         }
         if (last) {

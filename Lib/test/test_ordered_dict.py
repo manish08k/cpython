@@ -1179,5 +1179,18 @@ class CSimpleLRUCacheTests(SimpleLRUCacheTests, unittest.TestCase):
         cls.type2test = type2test
 
 
+
+class GH164474Test(unittest.TestCase):
+    def test_missing_key_identity(self):
+        from collections import OrderedDict
+        for mapping in (OrderedDict(), OrderedDict(a=1)):
+            for method in (mapping.pop, mapping.move_to_end):
+                for key in ((1,), None, KeyError('x')):
+                    with self.assertRaises(KeyError) as cm:
+                        method(key)
+                    self.assertEqual(cm.exception.args, (key,))
+                    self.assertIs(cm.exception.args[0], key)
+
+
 if __name__ == "__main__":
     unittest.main()
