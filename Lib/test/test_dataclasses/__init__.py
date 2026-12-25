@@ -5603,5 +5603,16 @@ class TestZeroArgumentSuperWithSlots(unittest.TestCase):
 
 
 
+
+class GH163884Test(unittest.TestCase):
+    def test_normalized_field_names(self):
+        cls = make_dataclass('C', [('µ', int, 5)])
+        self.assertEqual(asdict(cls()), {'μ': 5})
+        with self.assertRaises(TypeError):
+            make_dataclass('C', ['µ', 'μ'])
+        with self.assertRaises(TypeError):
+            make_dataclass('C', ['ｉｆ'])
+
+
 if __name__ == '__main__':
     unittest.main()

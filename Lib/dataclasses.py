@@ -1695,12 +1695,13 @@ def make_dataclass(cls_name, fields, *, bases=(), namespace=None, init=True,
             name, tp, = item
         elif len(item) == 3:
             name, tp, spec = item
-            defaults[name] = spec
         else:
             raise TypeError(f'Invalid field: {item!r}')
 
         if not isinstance(name, str) or not name.isidentifier():
             raise TypeError(f'Field names must be valid identifiers: {name!r}')
+        import unicodedata
+        name = unicodedata.normalize("NFKC", name)
         if keyword.iskeyword(name):
             raise TypeError(f'Field names must not be keywords: {name!r}')
         if name in seen:
@@ -1708,6 +1709,8 @@ def make_dataclass(cls_name, fields, *, bases=(), namespace=None, init=True,
 
         seen.add(name)
         annotations[name] = tp
+        if not isinstance(item, str) and len(item) == 3:
+            defaults[name] = spec
 
     # We initially block the VALUE format, because inside dataclass() we'll
     # call get_annotations(), which will try the VALUE format first. If we don't
