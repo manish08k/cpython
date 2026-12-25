@@ -3876,5 +3876,20 @@ class TestCachedProperty(unittest.TestCase):
         self.assertEqual(t.prop, 1)
 
 
+class GH164346RegressionTest(unittest.TestCase):
+    def test_regression(self):
+        from functools import singledispatchmethod
+        class Parser:
+            @singledispatchmethod
+            def parse(self, value):
+                return value
+        p = Parser()
+        with self.assertRaises(TypeError):
+            Parser.parse(p)
+        with self.assertRaises(TypeError):
+            p.parse()
+        self.assertEqual(Parser.parse(p, 42), 42)
+
+
 if __name__ == '__main__':
     unittest.main()

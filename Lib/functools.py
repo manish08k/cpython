@@ -1080,11 +1080,13 @@ class _singledispatchmethod_get:
             return f'<single dispatch method {name}>'
 
     def __call__(self, /, *args, **kwargs):
-        if not args:
+        if len(args) <= self._dispatch_arg_index:
             funcname = getattr(self._unbound.func, '__name__',
                                'singledispatchmethod method')
+            required = self._dispatch_arg_index + 1
+            suffix = 's' if required != 1 else ''
             raise TypeError(f'{funcname} requires at least '
-                            '1 positional argument')
+                            f'{required} positional argument{suffix}')
         method = self._dispatch(args[self._dispatch_arg_index].__class__)
 
         if hasattr(method, "__get__"):
