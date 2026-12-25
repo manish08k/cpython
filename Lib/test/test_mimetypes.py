@@ -723,5 +723,16 @@ class CommandLineSubprocessTest(unittest.TestCase):
         self.assertIn(b'error: unrecognized arguments: --unknown-flag', stderr)
 
 
+
+class GH164133Test(unittest.TestCase):
+    def test_remapped_extension(self):
+        db = mimetypes.MimeTypes()
+        for strict in (True, False):
+            db.add_type('application/x-before', '.gh164133', strict)
+            db.add_type('application/x-after', '.gh164133', strict)
+            self.assertNotIn('.gh164133', db.guess_all_extensions('application/x-before', strict))
+            self.assertIn('.gh164133', db.guess_all_extensions('application/x-after', strict))
+
+
 if __name__ == "__main__":
     unittest.main()

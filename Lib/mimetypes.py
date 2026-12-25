@@ -114,6 +114,9 @@ class MimeTypes:
 
         if not type:
             return
+        old_type = self.types_map[strict].get(ext)
+        if old_type is not None and old_type != type:
+            self.types_map_inv[strict][old_type].remove(ext)
         self.types_map[strict][ext] = type
         exts = self.types_map_inv[strict].setdefault(type, [])
         if ext not in exts:
