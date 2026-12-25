@@ -120,5 +120,30 @@ def setUpModule():
     setup_module()
 
 
+
+class GH164534Test(unittest.TestCase):
+    def test_cancelled_initializer_queue(self):
+        import threading
+        from concurrent import futures
+        from concurrent.futures.thread import BrokenThreadPool
+        started = threading.Event()
+        proceed = threading.Event()
+        def initializer():
+            started.set()
+            proceed.wait(5)
+            raise RuntimeError('initializer failed')
+        with futures.ThreadPoolExecutor(1, initializer=initializer) as pool:
+            try:
+                first = pool.submit(int)
+                self.assertTrue(started.wait(5))
+                second = pool.submit(int)
+                self.assertTrue(first.cancel())
+            finally:
+                proceed.set()
+            self.assertIn(first, futures.wait([first], timeout=5).done)
+            with self.assertRaises(BrokenThreadPool):
+                second.result(timeout=5)
+
+
 if __name__ == "__main__":
     unittest.main()
