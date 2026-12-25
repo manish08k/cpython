@@ -2225,5 +2225,18 @@ class TestCImplementationCompat(unittest.TestCase):
         self.assertIsNone(module_ref())
 
 
+
+class GH164333Test(unittest.TestCase):
+    def test_uuid_state(self):
+        import uuid
+        import pickle
+        for kwargs, expected in [({}, {'int': 5}),
+                                 ({'is_safe': uuid.SafeUUID.unknown}, {'int': 5}),
+                                 ({'is_safe': uuid.SafeUUID.safe}, {'int': 5, 'is_safe': 0})]:
+            obj = uuid.UUID(int=5, **kwargs)
+            self.assertEqual(obj.__getstate__(), expected)
+            self.assertEqual(pickle.loads(pickle.dumps(obj)), obj)
+
+
 if __name__ == '__main__':
     unittest.main()

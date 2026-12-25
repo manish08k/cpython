@@ -1664,9 +1664,19 @@ _uuid_UUID___getstate___impl(uuidobject *self)
     }
     Py_DECREF(int_value);
 
-    if (PyDict_SetItem(dict, &_Py_ID(is_safe), self->is_safe) < 0) {
-        Py_DECREF(dict);
-        return NULL;
+    if (self->is_safe != NULL) {
+        PyObject *value = PyObject_GetAttrString(self->is_safe, "value");
+        if (value == NULL) {
+            Py_DECREF(dict);
+            return NULL;
+        }
+        int result = value == Py_None ? 0 :
+            PyDict_SetItem(dict, &_Py_ID(is_safe), value);
+        Py_DECREF(value);
+        if (result < 0) {
+            Py_DECREF(dict);
+            return NULL;
+        }
     }
 
     return dict;
