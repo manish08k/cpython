@@ -191,5 +191,15 @@ class FormatDateTests(unittest.TestCase):
         string = utils.formatdate(timeval, localtime=True)
         self.assertEqual(string, 'Thu, 01 Dec 2011 18:00:00 +0300')
 
+
+class GH164085Test(unittest.TestCase):
+    def test_subminute_offset(self):
+        for seconds in (30, -30, 3601):
+            tz = datetime.timezone(datetime.timedelta(seconds=seconds))
+            dt = datetime.datetime(2024, 1, 2, tzinfo=tz)
+            with self.assertRaises(ValueError):
+                utils.format_datetime(dt)
+
+
 if __name__ == '__main__':
     unittest.main()
