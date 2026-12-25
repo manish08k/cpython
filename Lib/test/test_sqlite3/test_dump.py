@@ -247,5 +247,18 @@ class DumpTests(MemoryDatabaseMixin, unittest.TestCase):
         self.assertEqual(expected, actual)
 
 
+
+class GH163554Test(unittest.TestCase):
+    def test_sequence_text_roundtrip(self):
+        import sqlite3
+        from contextlib import closing
+        with closing(sqlite3.connect(':memory:')) as src, closing(sqlite3.connect(':memory:')) as dst:
+            src.execute('CREATE TABLE t(id INTEGER PRIMARY KEY AUTOINCREMENT)')
+            src.execute('INSERT INTO t DEFAULT VALUES')
+            src.execute('UPDATE sqlite_sequence SET seq = ?', ("a'b",))
+            dst.executescript('\n'.join(src.iterdump()))
+            self.assertEqual(dst.execute('SELECT seq FROM sqlite_sequence').fetchall(), [("a'b",)])
+
+
 if __name__ == "__main__":
     unittest.main()
