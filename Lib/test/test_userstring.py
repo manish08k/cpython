@@ -188,5 +188,14 @@ class UserStringTest(
         self.assertEqual(i2, 5)
 
 
+class GH164343RegressionTest(unittest.TestCase):
+    def test_regression(self):
+        from collections import UserString
+        s = UserString(' a b ')
+        for method in ('split', 'rsplit', 'partition', 'rpartition', 'strip', 'lstrip', 'rstrip'):
+            with self.subTest(method=method):
+                self.assertEqual(getattr(s, method)(UserString(' ')), getattr(s, method)(' '))
+
+
 if __name__ == "__main__":
     unittest.main()
