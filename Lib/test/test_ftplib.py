@@ -1311,5 +1311,14 @@ def setUpModule():
     unittest.addModuleCleanup(threading_helper.threading_cleanup, *thread_info)
 
 
+class GH162128RegressionTest(unittest.TestCase):
+    def test_regression(self):
+        import ftplib
+        for port in ('invalid', ''):
+            response = f'229 Entering Extended Passive Mode (|||{port}|)'
+            with self.subTest(port=port), self.assertRaises(ftplib.error_proto):
+                ftplib.parse229(response, ('127.0.0.1', 21))
+
+
 if __name__ == '__main__':
     unittest.main()
