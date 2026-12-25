@@ -691,7 +691,9 @@ class FragmentBuilder(ExpatBuilder):
             # in; all of our given input is parsed in here.
             old_document = self.document
             old_cur_node = self.curNode
-            parser = self._parser.ExternalEntityParserCreate(context)
+            old_parser = self._parser
+            parser = old_parser.ExternalEntityParserCreate(context)
+            self._parser = parser
             # put the real document back, parse into the fragment to return
             self.document = self.originalDocument
             self.fragment = self.document.createDocumentFragment()
@@ -699,6 +701,7 @@ class FragmentBuilder(ExpatBuilder):
             try:
                 parser.Parse(self._source, True)
             finally:
+                self._parser = old_parser
                 self.curNode = old_cur_node
                 self.document = old_document
                 self._source = None

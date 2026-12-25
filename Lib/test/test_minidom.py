@@ -2717,5 +2717,16 @@ class MinidomTest(unittest.TestCase):
         other.unlink()
 
 
+
+class GH164034Test(unittest.TestCase):
+    def test_fragment_specified_attribute(self):
+        doc = xml.dom.minidom.parseString('<root/>')
+        for namespaces in (False, True):
+            with self.subTest(namespaces=namespaces):
+                fragment = xml.dom.expatbuilder.parseFragmentString(
+                    '<a x="1"/>', doc, namespaces=namespaces)
+                self.assertTrue(fragment.firstChild.getAttributeNode('x').specified)
+
+
 if __name__ == "__main__":
     unittest.main()
