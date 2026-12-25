@@ -3783,5 +3783,13 @@ class CompatiblePathTest(unittest.TestCase):
             10 / pathlib.PurePath("test")
 
 
+
+class GH163465Test(unittest.TestCase):
+    def test_unc_marker_substring(self):
+        for server in ('?.', '.?', '??'):
+            with self.subTest(server=server):
+                self.assertEqual(pathlib.PureWindowsPath(f'\\\\{server}\\x').root, '\\')
+
+
 if __name__ == "__main__":
     unittest.main()
