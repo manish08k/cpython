@@ -1878,5 +1878,23 @@ class BarrierTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(barrier.n_waiting, 0)
 
 
+
+class GH164537Test(unittest.IsolatedAsyncioTestCase):
+    async def test_notify_during_lock_handoff(self):
+        cond = asyncio.Condition()
+        await cond.acquire()
+        waiter = asyncio.create_task(cond.acquire())
+        await asyncio.sleep(0)
+        cond.release()
+        try:
+            with self.assertRaisesRegex(RuntimeError, 'cannot notify'):
+                cond.notify()
+            with self.assertRaisesRegex(RuntimeError, 'cannot wait'):
+                await cond.wait()
+        finally:
+            await waiter
+            cond.release()
+
+
 if __name__ == '__main__':
     unittest.main()

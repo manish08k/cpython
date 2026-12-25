@@ -232,6 +232,7 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         self._lock = lock
         # Export the lock's locked(), acquire() and release() methods.
         self.locked = lock.locked
+        self._is_acquired = (lambda: lock._locked) if isinstance(lock, Lock) else lock.locked
         self.acquire = lock.acquire
         self.release = lock.release
 
@@ -259,7 +260,7 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         which is why the caller should always
         re-check the state and be prepared to wait() again.
         """
-        if not self.locked():
+        if not self._is_acquired():
             raise RuntimeError('cannot wait on un-acquired lock')
 
         fut = self._get_loop().create_future()
@@ -325,7 +326,7 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         wait() call until it can reacquire the lock. Since notify() does
         not release the lock, its caller should.
         """
-        if not self.locked():
+        if not self._is_acquired():
             raise RuntimeError('cannot notify on un-acquired lock')
         self._notify(n)
 
