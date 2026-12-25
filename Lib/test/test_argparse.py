@@ -8174,6 +8174,17 @@ def tearDownModule():
     WFile.seen = set()
 
 
+
+class GH164431Test(unittest.TestCase):
+    def test_failed_subparser_help(self):
+        parser = argparse.ArgumentParser()
+        subs = parser.add_subparsers()
+        with self.assertRaises(ValueError):
+            subs.add_parser('new', help='100% new')
+        subs.add_parser('new', help='100%% new')
+        self.assertIn('100% new', parser.format_help())
+
+
 if __name__ == '__main__':
     # To regenerate translation snapshots
     if len(sys.argv) > 1 and sys.argv[1] == '--snapshot-update':
