@@ -921,6 +921,10 @@ def loads(value, *, fmt=None, dict_type=dict, aware_datetime=False):
         if fmt == FMT_BINARY:
             raise TypeError("value must be bytes-like object when fmt is "
                             "FMT_BINARY")
+        # The input has already been decoded; its XML encoding declaration
+        # must describe the bytes passed to Expat, not the original input.
+        value = re.sub(r"^(\ufeff?<\?xml\s+[^?]*?\bencoding\s*=\s*)([\"'])[^\"']+\2",
+                       r"\1\2utf-8\2", value, count=1)
         value = value.encode()
     fp = BytesIO(value)
     return load(fp, fmt=fmt, dict_type=dict_type, aware_datetime=aware_datetime)

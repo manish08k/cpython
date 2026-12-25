@@ -1303,5 +1303,15 @@ class TestPlutil(unittest.TestCase):
             self.assertEqual(p.get("IntType"), 83)
 
 
+
+class GH164063Test(unittest.TestCase):
+    def test_decoded_xml_encoding(self):
+        for encoding in ('iso-8859-1', 'utf-16', 'utf-8'):
+            text = f'<?xml version="1.0" encoding="{encoding}"?><plist><string>café</string></plist>'
+            with self.subTest(encoding=encoding):
+                self.assertEqual(plistlib.loads(text), 'café')
+                self.assertEqual(plistlib.loads(text.encode(encoding)), 'café')
+
+
 if __name__ == '__main__':
     unittest.main()
