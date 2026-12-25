@@ -782,5 +782,15 @@ def load_tests(loader, tests, pattern):
     return tests
 
 
+class GH161973RegressionTest(unittest.TestCase):
+    def test_regression(self):
+        import difflib
+        matcher = difflib.SequenceMatcher(None, 'abcdefghij', 'abcdeXghij')
+        expected = matcher.get_opcodes().copy()
+        list(matcher.get_grouped_opcodes(1))
+        self.assertEqual(matcher.get_opcodes(), expected)
+        self.assertEqual(list(matcher.get_grouped_opcodes(5)), [expected])
+
+
 if __name__ == '__main__':
     unittest.main()
