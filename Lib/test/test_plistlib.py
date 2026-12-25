@@ -1303,5 +1303,13 @@ class TestPlutil(unittest.TestCase):
             self.assertEqual(p.get("IntType"), 83)
 
 
+class GH163987RegressionTest(unittest.TestCase):
+    def test_regression(self):
+        import plistlib
+        for raw, expected in [('-0x10', -16), ('+0X10', 16), ('0x10', 16), ('010', 10)]:
+            with self.subTest(raw=raw):
+                self.assertEqual(plistlib.loads(f'<plist><integer>{raw}</integer></plist>'.encode()), expected)
+
+
 if __name__ == '__main__':
     unittest.main()
