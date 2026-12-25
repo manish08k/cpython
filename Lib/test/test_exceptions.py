@@ -2955,5 +2955,14 @@ class PEP626Tests(unittest.TestCase):
                 1/0
         self.lineno_after_raise(after_with, 1, 1)
 
+
+class GH163590Test(unittest.TestCase):
+    def test_recycled_memory_error_context(self):
+        err = MemoryError()
+        err.__suppress_context__ = True
+        del err
+        self.assertFalse(MemoryError().__suppress_context__)
+
+
 if __name__ == '__main__':
     unittest.main()
