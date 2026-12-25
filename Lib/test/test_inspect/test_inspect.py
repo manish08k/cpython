@@ -7105,5 +7105,19 @@ class TestModule(unittest.TestCase):
         )
 
 
+class GH162206RegressionTest(unittest.TestCase):
+    def test_regression(self):
+        import inspect
+        def outer():
+            a, b = 1, 2
+            def inner():
+                return a, b
+            del a
+            return inner
+        result = inspect.getclosurevars(outer())
+        self.assertEqual(result.nonlocals, {'b': 2})
+        self.assertIn('a', result.unbound)
+
+
 if __name__ == "__main__":
     unittest.main()
