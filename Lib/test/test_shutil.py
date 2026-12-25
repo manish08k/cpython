@@ -3863,5 +3863,24 @@ class PublicAPITests(unittest.TestCase):
         self.assertEqual(set(shutil.__all__), set(target_api))
 
 
+
+class GH164500Test(unittest.TestCase):
+    def test_symlink_message(self):
+        import tempfile
+        import os
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, 'target')
+            os.mkdir(target)
+            link = os.path.join(tmp, 'link')
+            try:
+                os.symlink(target, link, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest('symlinks unavailable')
+            with self.assertRaisesRegex(OSError, 'Cannot call rmtree on a symbolic link'):
+                shutil.rmtree(link)
+            self.assertTrue(os.path.isdir(target))
+
+
 if __name__ == '__main__':
     unittest.main()

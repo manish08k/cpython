@@ -827,7 +827,8 @@ def _rmtree_safe_fd_step(stack, onexc):
             err.filename = path
             onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)
     except OSError as err:
-        err.filename = path
+        if err.errno is not None:
+            err.filename = path
         onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)
 
 _use_fd_functions = ({os.open, os.stat, os.unlink, os.rmdir} <=
