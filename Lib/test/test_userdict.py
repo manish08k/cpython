@@ -308,5 +308,21 @@ class UserDictTest(mapping_tests.TestHashMappingProtocol):
         self.assertIs(u, u2)
 
 
+
+class GH164425Test(unittest.TestCase):
+    def test_missing_hook(self):
+        class Counts(UserDict):
+            def __missing__(self, key):
+                return 0
+        d = Counts()
+        self.assertEqual(d.setdefault('a', 42), 42)
+        self.assertEqual(d.setdefault('a', 99), 42)
+        self.assertEqual(d.pop('b', 7), 7)
+        with self.assertRaises(KeyError):
+            d.pop('b')
+        self.assertEqual(d.pop('a'), 42)
+        self.assertEqual(d, {})
+
+
 if __name__ == "__main__":
     unittest.main()

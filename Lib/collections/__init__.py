@@ -1211,6 +1211,23 @@ class UserDict(_collections_abc.MutableMapping):
         return default
 
 
+    def setdefault(self, key, default=None):
+        if key in self:
+            return self[key]
+        self[key] = default
+        return default
+
+    def pop(self, key, /, *args):
+        if len(args) > 1:
+            raise TypeError("pop expected at most 2 arguments")
+        if key in self:
+            value = self[key]
+            del self[key]
+            return value
+        if args:
+            return args[0]
+        raise KeyError(key)
+
     # Now, add the methods in dicts but not in MutableMapping
     def __repr__(self):
         return repr(self.data)
