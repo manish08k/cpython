@@ -351,5 +351,20 @@ class TextFactoryTestsWithEmbeddedZeroBytes(unittest.TestCase):
         self.assertEqual(row[0], b"a\x00b")
 
 
+
+class GH164408Test(unittest.TestCase):
+    def test_reserved_hash(self):
+        import sqlite3
+        with sqlite3.connect(':memory:') as con:
+            cur = con.execute('select 1 as a')
+            class Data(tuple):
+                def __hash__(self):
+                    return ~hash(cur.description)
+            if hash(cur.description) == 0:
+                self.skipTest('complement is normalized by Python')
+            self.assertEqual(hash(sqlite3.Row(cur, Data((1,)))), -2)
+        con.close()
+
+
 if __name__ == "__main__":
     unittest.main()
